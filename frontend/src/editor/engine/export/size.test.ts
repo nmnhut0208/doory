@@ -26,6 +26,14 @@ describe('parseSize', () => {
     expect(parseSize('0.1x', 1080, 1350)).toBe(0.1)
   })
 
+  it('refuses a width or height that is not a whole number of pixels, like the server', () => {
+    expect(parseSize('1080.5w', 1080, 1350)).toBeNull()
+    expect(parseSize('1350.5h', 1080, 1350)).toBeNull()
+    expect(readSize('10.5w')).toBeNull()
+    expect(readSize('1080.0w')).toEqual({ kind: 'w', value: 1080 })
+    expect(readSize('1.5x')).toEqual({ kind: 'x', value: 1.5 })
+  })
+
   it('tells the scale asked of a page even outside the limits', () => {
     expect(sizeScale('2000w', 400, 300)).toBe(5)
     expect(sizeScale('big', 400, 300)).toBeNull()

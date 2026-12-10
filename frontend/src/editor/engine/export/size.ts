@@ -14,13 +14,17 @@ export interface ParsedSize {
   value: number
 }
 
-/** `2x` → { kind: 'x', value: 2 }; a bare number is a scale. Null when the text is not a size. */
+/**
+ * `2x` → { kind: 'x', value: 2 }; a bare number is a scale. Null when the text is not a size, or is a width or height
+ * that is not a whole number of pixels (the server refuses `10.5w` too).
+ */
 export function readSize(text: string): ParsedSize | null {
   const match = SIZE.exec(text)
   if (!match) return null
   const value = Number(match[1])
   if (!Number.isFinite(value) || value <= 0) return null
   const unit = (match[2] ?? 'x').toLowerCase()
+  if ((unit === 'w' || unit === 'h') && !Number.isInteger(value)) return null
   return { kind: unit === 'w' ? 'w' : unit === 'h' ? 'h' : 'x', value }
 }
 
